@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<<<<<<< HEAD
+        <title>Dashboard IoT</title>
+        <script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard IOT</title>
+=======
+  <title>Dashboard IoT</title>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+>>>>>>> 3dd5fb9549f3298d4159558a87a324b0360a2aaa
+</head>
+<body>
+  <h2>Monitoramento DHT11</h2>
+  <canvas id="grafico" width="400" height="200"></canvas>
+
+<<<<<<< HEAD
+    <script>
+        // Tente websocket na porta 8000 (mais comum para websockets públicos);
+        // se falhar, troque para 'ws://' (sem TLS) ou verifique o broker.
+        const client = mqtt.connect("wss://broker.hivemq.com:8000/mqtt");
+
+        const labels = [];
+        const tempData = [];
+        const humData = [];
+
+        const ctx = document.getElementById("grafico").getContext("2d");
+        const chart = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [
+                 { label: "Temperatura (°C)", data: tempData, borderColor: "red", fill: false },
+                 { label: "Umidade (%)", data: humData, borderColor: "blue", fill: false }
+                ]
+            }
+        });
+
+        // Elementos para depuração rápida
+        const statusEl = document.createElement('div');
+        statusEl.id = 'mqtt-status';
+        statusEl.style.marginTop = '10px';
+        document.body.insertBefore(statusEl, document.getElementById('grafico').nextSibling);
+
+        client.on("connect", () => {
+          console.log("Conectado ao MQTT");
+          statusEl.textContent = 'MQTT: conectado';
+          client.subscribe("senai/iot/dht11", (err) => {
+            if (err) console.error('Subscribe error:', err);
+            else console.log('Inscrito em senai/iot/dht11');
+          });
+        });
+
+        client.on('reconnect', () => {
+          console.log('Tentando reconectar ao broker...');
+          statusEl.textContent = 'MQTT: reconectando...';
+        });
+
+        client.on('error', (err) => {
+          console.error('MQTT error:', err);
+          statusEl.textContent = 'MQTT: erro - veja console';
+        });
+
+        client.on("message", (topic, message) => {
+          try {
+            const data = JSON.parse(message.toString());
+            const time = new Date().toLocaleTimeString();
+            labels.push(time);
+            tempData.push(data.temperatura);
+            humData.push(data.umidade);
+
+            if (labels.length > 20) {
+              labels.shift();
+              tempData.shift();
+              humData.shift();
+            }
+
+            chart.update();
+          } catch (err) {
+            console.error('Erro ao processar mensagem MQTT:', err, message.toString());
+          }
+        });
+    </script>
+=======
+  <script>
+    const client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+
+    const labels = [];
+    const tempData = [];
+    const humData = [];
+
+    const ctx = document.getElementById("grafico").getContext("2d");
+    const chart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          { label: "Temperatura (°C)", data: tempData, borderColor: "red", fill: false },
+          { label: "Umidade (%)", data: humData, borderColor: "blue", fill: false }
+        ]
+      }
+    });
+
+    client.on("connect", () => {
+      console.log("Conectado ao MQTT");
+      client.subscribe("senai/iot/dht11");
+    });
+
+    client.on("message", (topic, message) => {
+      const data = JSON.parse(message.toString());
+      const time = new Date().toLocaleTimeString();
+
+      labels.push(time);
+      tempData.push(data.temperatura);
+      humData.push(data.umidade);
+
+      if (labels.length > 20) {
+        labels.shift(); tempData.shift(); humData.shift();
+      }
+
+      chart.update();
+    });
+  </script>
+>>>>>>> 3dd5fb9549f3298d4159558a87a324b0360a2aaa
+</body>
+</html>
